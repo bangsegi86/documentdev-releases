@@ -1,0 +1,32 @@
+# Packs the built app that was pushed here into Windows installers, updates an
+# installed copy for real, and publishes the version if it is new.
+name: Release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx electron-builder --win --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Update an installed copy to a newer version
+        run: node update-test.mjs
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Publish a new version
+        shell: bash
+        run: bash publish.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

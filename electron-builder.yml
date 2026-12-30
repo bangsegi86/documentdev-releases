@@ -1,0 +1,49 @@
+appId: com.documentdev.app
+productName: DocumentDev
+directories:
+  output: release
+  buildResources: resources
+# Only the built app. Never "out/**": anything else left there would ship.
+files:
+  - out/main/**
+  - out/preload/**
+  - out/renderer/**
+  - package.json
+extraResources:
+  - from: build/THIRD-PARTY-NOTICES.txt
+    to: THIRD-PARTY-NOTICES.txt
+electronLanguages: [ko, en-US]
+# Where the app looks for updates: a public repository that holds only the
+# built app and its installers. The names carry no version, so links stay valid.
+publish:
+  provider: github
+  owner: bangsegi86
+  repo: documentdev-releases
+releaseInfo:
+  releaseNotesFile: release-notes.md
+win:
+  icon: resources/icon.png
+  target:
+    - target: nsis
+      arch: x64
+    - target: portable
+      arch: x64
+nsis:
+  artifactName: ${productName}-setup.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  installerLanguages: [ko_KR, en_US]
+  deleteAppDataOnUninstall: false
+portable:
+  artifactName: ${productName}-portable.${ext}
+mac:
+  icon: resources/icon.png
+  target: dmg
+  category: public.app-category.productivity
+  electronLanguages: [ko, en]
+linux:
+  icon: resources/icon.png
+  target: AppImage
+  category: Office
